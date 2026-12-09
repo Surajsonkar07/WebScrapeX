@@ -8,61 +8,71 @@
  * Each mode is tuned separately; dark is not an inversion of light.
  */
 :root {
-    --background: oklch(0.975 0.006 85);
-    --card: oklch(0.995 0.003 85);
-    --muted: oklch(0.948 0.008 85);
-    --inset: oklch(0.955 0.007 85);
-    --foreground: oklch(0.22 0.014 255);
-    --muted-foreground: oklch(0.46 0.014 255);
-    --border: oklch(0.885 0.01 85);
-    --border-strong: oklch(0.79 0.012 85);
+    --background: oklch(0.982 0.004 85);
+    --card: oklch(1 0.002 85);
+    --muted: oklch(0.955 0.008 85);
+    --inset: oklch(0.93 0.007 85);
+    --foreground: oklch(0.2 0.01 255);
+    --muted-foreground: oklch(0.44 0.012 255);
+    --border: oklch(0.87 0.009 85);
+    --border-strong: oklch(0.78 0.01 85);
 
-    --primary: oklch(0.7 0.172 48);
-    --primary-foreground: oklch(0.19 0.03 45);
-    --primary-ink: oklch(0.5 0.16 42);
-    --primary-soft: oklch(0.94 0.045 60);
+    --primary: oklch(0.62 0.185 42);
+    --primary-foreground: oklch(0.2 0.025 45);
+    --primary-ink: oklch(0.42 0.17 42);
+    --primary-soft: oklch(0.95 0.04 55);
 
-    --accent: oklch(0.55 0.12 165);
-    --accent-ink: oklch(0.45 0.1 165);
-    --accent-soft: oklch(0.93 0.045 165);
+    --accent: oklch(0.52 0.13 164);
+    --accent-ink: oklch(0.42 0.1 165);
+    --accent-soft: oklch(0.94 0.04 165);
 
-    --danger: oklch(0.53 0.2 27);
-    --danger-soft: oklch(0.94 0.04 27);
-    --warning: oklch(0.55 0.13 75);
-    --warning-soft: oklch(0.95 0.06 90);
+    --danger: oklch(0.5 0.2 25);
+    --danger-soft: oklch(0.95 0.035 25);
+    --warning: oklch(0.53 0.14 72);
+    --warning-soft: oklch(0.96 0.05 85);
 
-    --ring: oklch(0.62 0.17 47);
-    --shadow: 0 1px 0 oklch(0.2 0.01 85 / 0.04), 0 8px 24px -12px oklch(0.2 0.02 85 / 0.18);
+    --ring: oklch(0.58 0.18 45);
+    --shadow: 0 1px 0 oklch(0.15 0.005 85 / 0.05), 0 10px 30px -10px oklch(0.15 0.005 85 / 0.12);
+    --shadow-soft: 0 1px 0 oklch(0.15 0.005 85 / 0.03), 0 4px 12px -4px oklch(0.15 0.005 85 / 0.08);
     --grid-line: oklch(0.2 0.01 85 / 0.055);
+    --radius-sm: 6px;
+    --radius-md: 9px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
 }
 
 .dark {
-    --background: oklch(0.165 0.01 255);
-    --card: oklch(0.2 0.012 255);
-    --muted: oklch(0.245 0.013 255);
-    --inset: oklch(0.145 0.01 255);
-    --foreground: oklch(0.94 0.008 85);
-    --muted-foreground: oklch(0.72 0.012 255);
-    --border: oklch(0.3 0.012 255);
-    --border-strong: oklch(0.39 0.014 255);
+    --background: oklch(0.15 0.008 255);
+    --card: oklch(0.185 0.01 255);
+    --muted: oklch(0.23 0.012 255);
+    --inset: oklch(0.13 0.008 255);
+    --foreground: oklch(0.95 0.005 85);
+    --muted-foreground: oklch(0.69 0.01 255);
+    --border: oklch(0.28 0.01 255);
+    --border-strong: oklch(0.37 0.012 255);
 
-    --primary: oklch(0.77 0.155 58);
-    --primary-foreground: oklch(0.19 0.03 45);
-    --primary-ink: oklch(0.81 0.135 62);
-    --primary-soft: oklch(0.3 0.06 55);
+    --primary: oklch(0.72 0.16 52);
+    --primary-foreground: oklch(0.18 0.02 45);
+    --primary-ink: oklch(0.85 0.12 60);
+    --primary-soft: oklch(0.26 0.05 52);
 
-    --accent: oklch(0.8 0.14 162);
-    --accent-ink: oklch(0.82 0.13 162);
-    --accent-soft: oklch(0.29 0.05 165);
+    --accent: oklch(0.75 0.14 160);
+    --accent-ink: oklch(0.78 0.12 162);
+    --accent-soft: oklch(0.26 0.045 165);
 
-    --danger: oklch(0.72 0.17 25);
-    --danger-soft: oklch(0.3 0.07 25);
-    --warning: oklch(0.84 0.13 85);
-    --warning-soft: oklch(0.31 0.06 85);
+    --danger: oklch(0.68 0.18 22);
+    --danger-soft: oklch(0.32 0.06 22);
+    --warning: oklch(0.8 0.13 82);
+    --warning-soft: oklch(0.34 0.05 82);
 
-    --ring: oklch(0.78 0.15 58);
-    --shadow: 0 1px 0 oklch(1 0 0 / 0.03) inset, 0 12px 32px -16px oklch(0 0 0 / 0.6);
+    --ring: oklch(0.72 0.15 52);
+    --shadow: 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 14px 38px -16px oklch(0 0 0 / 0.65);
+    --shadow-soft: 0 1px 0 oklch(1 0 0 / 0.03) inset, 0 6px 16px -6px oklch(0 0 0 / 0.5);
     --grid-line: oklch(1 0 0 / 0.045);
+    --radius-sm: 6px;
+    --radius-md: 9px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
 }
 
 @theme inline {
@@ -164,8 +174,8 @@
     .label-mono {
         font-family: var(--font-mono);
         font-size: 11px;
-        font-weight: 500;
-        letter-spacing: 0.08em;
+        font-weight: 600;
+        letter-spacing: 0.09em;
         text-transform: uppercase;
         color: var(--muted-foreground);
     }
@@ -173,7 +183,14 @@
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: var(--radius-lg);
-        box-shadow: var(--shadow);
+        box-shadow: var(--shadow-soft);
+    }
+    .panel-glass {
+        background: oklch(from var(--card) l c h / 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-soft);
     }
     /* Measuring-grid backdrop, used once on the console header. */
     .bench-grid {
@@ -186,6 +203,38 @@
     .scroll-slim {
         scrollbar-width: thin;
         scrollbar-color: var(--border-strong) transparent;
+    }
+    .scroll-slim::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    .scroll-slim::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .scroll-slim::-webkit-scrollbar-thumb {
+        background: var(--border-strong);
+        border-radius: 3px;
+    }
+    .glass-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+    }
+    .surface-1 {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-soft);
+    }
+    .surface-2 {
+        background: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-soft);
+    }
+    .ring-input {
+        @apply focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30;
     }
 }
 

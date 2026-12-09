@@ -16,6 +16,7 @@ import { MODES } from '@/lib/scrape/schema';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/misc';
+import { Card, CardContent } from '@/components/ui/card';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/overlay';
 import { DataTable } from './data-table';
 import { ScheduleDialog } from './schedule-dialog';
@@ -98,95 +99,99 @@ export function ResultView({ job, result, logs }: Props) {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <header className="space-y-5 border-b border-border pb-6">
-                <nav aria-label="Breadcrumb" className="font-mono text-[12px] text-muted-foreground">
-                    <Link href="/collections" className="hover:text-foreground">
-                        history
-                    </Link>{' '}
-                    / <span>{job.id.slice(0, 8)}</span>
-                </nav>
-                <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-                    <div className="flex min-w-0 gap-4">
-                        <Favicon src={result?.metadata.favicon} />
-                        <div className="min-w-0 space-y-1.5">
-                            <h1 className="text-2xl font-semibold break-words sm:text-3xl">{result?.metadata.title || hostOf(job.url)}</h1>
-                            <a href={result?.url ?? job.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex max-w-full items-center gap-1 font-mono text-[13px] text-muted-foreground hover:text-primary-ink">
-                                <span className="truncate">{result?.url ?? job.url}</span>
-                                <ArrowUpRight className="size-3.5 shrink-0" />
-                            </a>
-                        </div>
-                    </div>
-                    <div className="flex shrink-0 flex-wrap gap-2">
-                        {result && (
-                            <Menu>
-                                <MenuTrigger asChild>
-                                    <Button>
-                                        <Download /> Export
-                                    </Button>
-                                </MenuTrigger>
-                                <MenuContent className="w-64">
-                                    <MenuLabel>JSON</MenuLabel>
-                                    <MenuItem asChild>
-                                        <a href={`${exportBase}?format=json`} download>
-                                            <FileJson /> Result (no HTML)
-                                        </a>
-                                    </MenuItem>
-                                    <MenuItem asChild>
-                                        <a href={`${exportBase}?format=json&full=1`} download>
-                                            <FileJson /> Full result with HTML
-                                        </a>
-                                    </MenuItem>
-                                    <MenuSeparator />
-                                    <MenuLabel>CSV</MenuLabel>
-                                    {datasets.map((d) => (
-                                        <MenuItem key={d.id} asChild>
-                                            <a href={`${exportBase}?format=csv&dataset=${encodeURIComponent(d.id)}`} download>
-                                                <FileSpreadsheet /> <span className="truncate">{d.label}</span>
-                                                <span className="ml-auto font-mono text-[11px] text-muted-foreground">{d.rows.length}</span>
-                                            </a>
-                                        </MenuItem>
-                                    ))}
-                                    {result.pdfUrl && (
-                                        <>
-                                            <MenuSeparator />
+            <Card className="overflow-hidden">
+                <CardContent className="p-0">
+                    <div className="p-6">
+                        <nav aria-label="Breadcrumb" className="font-mono text-[12px] text-muted-foreground mb-4">
+                            <Link href="/collections" className="hover:text-foreground">
+                                history
+                            </Link>{' '}
+                            / <span>{job.id.slice(0, 8)}</span>
+                        </nav>
+                        <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
+                            <div className="flex min-w-0 gap-4">
+                                <Favicon src={result?.metadata.favicon} />
+                                <div className="min-w-0 space-y-1.5">
+                                    <h1 className="font-display text-[1.75rem] font-semibold leading-tight tracking-tight break-words sm:text-2xl">{result?.metadata.title || hostOf(job.url)}</h1>
+                                    <a href={result?.url ?? job.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex max-w-full items-center gap-1.5 font-mono text-[13px] text-muted-foreground hover:text-primary-ink">
+                                        <span className="truncate">{result?.url ?? job.url}</span>
+                                        <ArrowUpRight className="size-3.5 shrink-0" />
+                                    </a>
+                                </div>
+                            </div>
+                            <div className="flex shrink-0 flex-wrap gap-2">
+                                {result && (
+                                    <Menu>
+                                        <MenuTrigger asChild>
+                                            <Button className="shrink-0">
+                                                <Download /> Export
+                                            </Button>
+                                        </MenuTrigger>
+                                        <MenuContent className="w-72">
+                                            <MenuLabel>JSON</MenuLabel>
                                             <MenuItem asChild>
-                                                <a href={result.pdfUrl} target="_blank" rel="noopener noreferrer">
-                                                    <FileText /> PDF snapshot
+                                                <a href={`${exportBase}?format=json`} download>
+                                                    <FileJson /> Result (no HTML)
                                                 </a>
                                             </MenuItem>
-                                        </>
-                                    )}
-                                </MenuContent>
-                            </Menu>
-                        )}
-                        <Button variant="secondary" asChild>
-                            <Link href={`/?url=${encodeURIComponent(job.url)}`}>
-                                <RotateCw /> Run again
-                            </Link>
-                        </Button>
-                        <Button variant="secondary" onClick={() => setScheduleOpen(true)}>
-                            <CalendarPlus /> Schedule
-                        </Button>
-                        <Button variant="ghost" size="icon" aria-label="Delete job" onClick={remove}>
-                            <Trash2 />
-                        </Button>
-                    </div>
-                </div>
+                                            <MenuItem asChild>
+                                                <a href={`${exportBase}?format=json&full=1`} download>
+                                                    <FileJson /> Full result with HTML
+                                                </a>
+                                            </MenuItem>
+                                            <MenuSeparator />
+                                            <MenuLabel>CSV</MenuLabel>
+                                            {datasets.map((d) => (
+                                                <MenuItem key={d.id} asChild>
+                                                    <a href={`${exportBase}?format=csv&dataset=${encodeURIComponent(d.id)}`} download>
+                                                        <FileSpreadsheet /> <span className="truncate">{d.label}</span>
+                                                        <span className="ml-auto font-mono text-[11px] text-muted-foreground">{d.rows.length}</span>
+                                                    </a>
+                                                </MenuItem>
+                                            ))}
+                                            {result.pdfUrl && (
+                                                <>
+                                                    <MenuSeparator />
+                                                    <MenuItem asChild>
+                                                        <a href={result.pdfUrl} target="_blank" rel="noopener noreferrer">
+                                                            <FileText /> PDF snapshot
+                                                        </a>
+                                                    </MenuItem>
+                                                </>
+                                            )}
+                                        </MenuContent>
+                                    </Menu>
+                                )}
+                                <Button variant="secondary" asChild className="shrink-0">
+                                    <Link href={`/?url=${encodeURIComponent(job.url)}`}>
+                                        <RotateCw /> Run again
+                                    </Link>
+                                </Button>
+                                <Button variant="secondary" onClick={() => setScheduleOpen(true)} className="shrink-0">
+                                    <CalendarPlus /> Schedule
+                                </Button>
+                                <Button variant="ghost" size="icon-sm" aria-label="Delete job" onClick={remove} className="shrink-0">
+                                    <Trash2 className="size-4" />
+                                </Button>
+                            </div>
+                        </div>
 
-                {/* Readout strip */}
-                <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
-                    <Readout label="status">
-                        <span className={cn('font-medium', job.status === 'failed' ? 'text-danger' : job.status === 'completed' ? 'text-accent-ink' : 'text-primary-ink')}>{job.status}</span>
-                    </Readout>
-                    <Readout label="http">{result ? result.fetch.status : '—'}</Readout>
-                    <Readout label="size">{result ? formatBytes(result.fetch.bytes) : '—'}</Readout>
-                    <Readout label="time">{result?.fetch.durationMs ? formatMs(result.fetch.durationMs) : '—'}</Readout>
-                    <Readout label="mode">{modeLabel} · {result?.fetch.engine ?? job.engine}</Readout>
-                    <Readout label="captured">
-                        <span suppressHydrationWarning>{formatDate(job.completedAt ?? job.createdAt)}</span>
-                    </Readout>
-                </dl>
-            </header>
+                        {/* Readout strip */}
+                        <div className="mt-6 pt-6 border-t border-border grid grid-cols-2 gap-3 overflow-hidden rounded-xl border border-border bg-inset sm:grid-cols-4 xl:grid-cols-6">
+                            <StatChip label="status">
+                                <span className={cn('font-medium', job.status === 'failed' ? 'text-danger' : job.status === 'completed' ? 'text-accent-ink' : 'text-primary-ink')}>{job.status}</span>
+                            </StatChip>
+                            <StatChip label="http">{result ? result.fetch.status : '—'}</StatChip>
+                            <StatChip label="size">{result ? formatBytes(result.fetch.bytes) : '—'}</StatChip>
+                            <StatChip label="time">{result?.fetch.durationMs ? formatMs(result.fetch.durationMs) : '—'}</StatChip>
+                            <StatChip label="mode">{modeLabel} · {result?.fetch.engine ?? job.engine}</StatChip>
+                            <StatChip label="captured">
+                                <span suppressHydrationWarning>{formatDate(job.completedAt ?? job.createdAt)}</span>
+                            </StatChip>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
 
             {job.status === 'failed' && (
                 <div role="alert" className="flex gap-3 rounded-lg border border-danger/30 bg-danger-soft p-4 text-sm">
@@ -336,11 +341,11 @@ export function ResultView({ job, result, logs }: Props) {
     );
 }
 
-function Readout({ label, children }: { label: string; children: React.ReactNode }) {
+function StatChip({ label, children }: { label: string; children: React.ReactNode }) {
     return (
-        <div className="bg-card px-4 py-3">
+        <div className="bg-card px-3 py-2.5">
             <dt className="label-mono">{label}</dt>
-            <dd className="mt-1 truncate font-mono text-[13px]">{children}</dd>
+            <dd className="mt-0.5 truncate font-mono text-[12px]">{children}</dd>
         </div>
     );
 }
@@ -484,7 +489,7 @@ function Overview({ result }: { result: ScrapeResult }) {
 
 function Stat({ label, value, suffix }: { label: string; value?: number; suffix?: string }) {
     return (
-        <div className="rounded-md border border-border bg-background/60 p-3">
+        <div className="rounded-xl border border-border bg-background/40 p-3.5">
             <p className="label-mono">{label}</p>
             <p className="mt-1 font-display text-2xl font-semibold tabular-nums">
                 {value === undefined ? '—' : <CountUp value={value} />}

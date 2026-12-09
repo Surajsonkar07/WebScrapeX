@@ -53,7 +53,7 @@ export default async function ConsolePage({ searchParams }: { searchParams: Prom
                         {historyError}
                     </EmptyState>
                 ) : recent.length ? (
-                    <JobList jobs={recent} compact />
+                    <JobList jobs={recent} />
                 ) : (
                     <EmptyState icon={<History />} title="No runs yet">
                         Your scrapes will show up here. Try the <strong>Hacker News front page</strong> preset under Fields → Presets for a quick first run.
