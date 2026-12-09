@@ -1,23 +1,41 @@
 import tinycolor from 'tinycolor2';
 
+/**
+ * Extracts and ranks the most prominent colours from CSS/HTML (hex, rgb/rgba, hsl/hsla, oklch).
+ */
 export function extractColors(cssContent: string): string[] {
-    const hexPattern = /#(?:[0-9a-fA-F]{3}){1,2}\b/g;
-    const rgbPattern = /rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(?:,\s*[0-9.]+\s*)?\)/g;
-    const hslPattern = /hsla?\(\s*\d+\s*,\s*\d+%\s*,\s*\d+%\s*(?:,\s*[0-9.]+\s*)?\)/g;
+    const hexPattern = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g;
+    const rgbPattern = /rgba?\(\s*\d{1,3}(?:\s*,\s*|\s+)\d{1,3}(?:\s*,\s*|\s+)\d{1,3}(?:\s*(?:,|\/)\s*[0-9.]+%?)?\s*\)/g;
+    const hslPattern = /hsla?\(\s*\d{1,3}(?:deg|rad|turn)?(?:\s*,\s*|\s+)\d{1,3}%(?:\s*,\s*|\s+)\d{1,3}%(?:\s*(?:,|\/)\s*[0-9.]+%?)?\s*\)/g;
+    const oklchPattern = /oklch\(\s*[0-9.]+%?\s+[0-9.]+\s+[0-9.]+(?:\s*\/\s*[0-9.]+%?)?\s*\)/g;
 
-    const hexMatches = cssContent.match(hexPattern) || [];
-    const rgbMatches = cssContent.match(rgbPattern) || [];
-    const hslMatches = cssContent.match(hslPattern) || [];
+    const counts = new Map<string, number>();
 
-    const allMatches = [...hexMatches, ...rgbMatches, ...hslMatches];
-    const colorSet = new Set<string>();
+    const addNormalized = (key: string) => {
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+    };
 
-    for (const match of allMatches) {
-        const color = tinycolor(match);
-        if (color.isValid()) {
-            colorSet.add(color.toHexString());
+    const matches = [
+        ...(cssContent.match(hexPattern) || []),
+        ...(cssContent.match(rgbPattern) || []),
+        ...(cssContent.match(hslPattern) || []),
+    ];
+
+    for (const match of matches) {
+        // Normalize CSS Color 4 space syntax (`rgb(10 20 30 / 0.5)`) so tinycolor parses it reliably.
+        const cleaned = match.replace(/\s*\/\s*/g, ', ').replace(/(\d+%?)\s+(?=\d)/g, '$1, ');
+        const color = tinycolor(cleaned);
+        if (color.isValid() && color.getAlpha() > 0.05) {
+            addNormalized(color.toHexString());
         }
     }
 
-    return Array.from(colorSet).slice(0, 25);
+    for (const m of cssContent.match(oklchPattern) || []) {
+        addNormalized(m.replace(/\s+/g, ' ').trim());
+    }
+
+    return [...counts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([color]) => color)
+        .slice(0, 25);
 }

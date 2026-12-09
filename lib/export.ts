@@ -14,6 +14,16 @@ export function datasetsFor(r: ScrapeResult): Dataset[] {
     r.tables?.forEach((t, i) => out.push({ id: `table:${i}`, label: t.caption, columns: t.columns, rows: t.rows }));
     if (r.links?.length) out.push({ id: 'links', label: 'Links', columns: ['href', 'text', 'kind'], rows: r.links.map((l) => ({ ...l })) });
     if (r.images?.length) out.push({ id: 'images', label: 'Images', columns: ['url', 'alt'], rows: r.images.map((i) => ({ ...i })) });
+    if (r.logos?.length) out.push({ id: 'logos', label: 'Logos', columns: ['url', 'alt', 'source', 'selector'], rows: r.logos.map((l) => ({ url: l.url, alt: l.alt, source: l.source, selector: l.selector ?? '' })) });
+    if (r.icons?.length) out.push({ id: 'icons', label: 'Icons', columns: ['url', 'rel', 'sizes', 'type'], rows: r.icons.map((ic) => ({ url: ic.url, rel: ic.rel, sizes: ic.sizes ?? '', type: ic.type ?? '' })) });
+    if (r.components?.length) {
+        out.push({
+            id: 'components',
+            label: 'UI Components',
+            columns: ['kind', 'label', 'count', 'selector', 'samples'],
+            rows: r.components.map((c) => ({ kind: c.kind, label: c.label, count: String(c.count), selector: c.selector, samples: c.samples.join(' | ') })),
+        });
+    }
     if (r.headings?.length) out.push({ id: 'headings', label: 'Headings', columns: ['level', 'text'], rows: r.headings.map((h) => ({ level: `h${h.level}`, text: h.text })) });
     const meta: DataRow[] = [
         { key: 'url', value: r.url },
@@ -45,7 +55,7 @@ export function toCsv(d: Pick<Dataset, 'columns' | 'rows'>): string {
     const lines = [d.columns.map(cell).join(',')];
     for (const row of d.rows) lines.push(d.columns.map((c) => cell(row[c])).join(','));
     // BOM so Excel opens UTF-8 correctly.
-    return '﻿' + lines.join('\r\n') + '\r\n';
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
 }
 
 export function exportFileName(r: Pick<ScrapeResult, 'url'>, suffix: string, ext: string) {

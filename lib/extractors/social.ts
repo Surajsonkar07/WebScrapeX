@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { SocialMetadata } from '../scraper-types';
+import type { SocialMetadata } from '../scraper-types';
 
 export function extractSocialData(html: string): SocialMetadata {
     const $ = cheerio.load(html);

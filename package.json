@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "node --experimental-transform-types --import ./scripts/test-loader.mjs --test tests/*.test.ts",
     "docs:report": "node scripts/generate-doc.js"
   },
   "dependencies": {

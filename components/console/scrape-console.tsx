@@ -52,11 +52,12 @@ export function ScrapeConsole({ initialUrl, signedIn }: { initialUrl?: string; s
     const applyPreset = (id: string) => {
         const p = PRESETS.find((x) => x.id === id);
         if (!p) return;
+        const prevUrl = (url ?? '').trim();
         setShowFields(true);
         fields.replace(p.fields.map((f) => ({ ...f })));
         setValue('rowSelector', p.rowSelector ?? '');
-        if (p.url && !url) setValue('url', p.url);
-        if (p.url && url !== p.url) toast(`Preset “${p.label}” is written for ${new URL(p.url).host}`, { description: 'Selectors may need tweaks for other sites.' });
+        if (p.url && !prevUrl) setValue('url', p.url);
+        if (p.url && prevUrl && prevUrl !== p.url) toast(`Preset “${p.label}” is written for ${new URL(p.url).host}`, { description: 'Selectors may need tweaks for other sites.' });
     };
 
     const onSubmit = async (values: FormOut) => {

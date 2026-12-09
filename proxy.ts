@@ -26,17 +26,23 @@ export async function proxy(req: NextRequest) {
         },
     });
 
-    const { data } = await supabase.auth.getUser();
+    let user = null;
+    try {
+        const { data } = await supabase.auth.getUser();
+        user = data.user;
+    } catch {
+        // Transient network / offline Supabase error: treat as signed-out rather than 500ing every route.
+    }
     const path = req.nextUrl.pathname;
     const isPublic = PUBLIC.some((p) => path === p || path.startsWith(`${p}/`));
 
-    if (!data.user && !isPublic) {
+    if (!user && !isPublic) {
         const login = req.nextUrl.clone();
         login.pathname = '/login';
         login.search = path === '/' ? '' : `?next=${encodeURIComponent(path + req.nextUrl.search)}`;
         return NextResponse.redirect(login);
     }
-    if (data.user && (path === '/login' || path === '/signup')) {
+    if (user && (path === '/login' || path === '/signup')) {
         return NextResponse.redirect(new URL('/', req.url));
     }
     return res;

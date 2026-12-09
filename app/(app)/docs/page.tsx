@@ -59,10 +59,10 @@ export default function DocsPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="[&_td]:border-t [&_td]:border-border [&_td]:px-3 [&_td]:py-2 [&_td]:align-top">
-                                    <tr><td className="font-medium">Full audit</td><td>Metadata, readable text, headings, HTML tables, links, images, SEO checks, Open Graph/Twitter tags, colours, fonts, tech stack</td></tr>
-                                    <tr><td className="font-medium">Content</td><td>Readable text (Mozilla Readability), headings, tables, links, SEO checks</td></tr>
+                                    <tr><td className="font-medium">Full audit</td><td>Metadata, readable text, headings, HTML tables, links, images, logos, icons, inline SVGs, UI components, SEO checks, Open Graph/Twitter tags, colours, fonts, tech stack</td></tr>
+                                    <tr><td className="font-medium">Content</td><td>Readable text (Mozilla Readability), headings, tables, links, UI components, SEO checks</td></tr>
                                     <tr><td className="font-medium">Social</td><td>Open Graph and Twitter card tags, JSON-LD person data, outbound social links, public LinkedIn profile fields</td></tr>
-                                    <tr><td className="font-medium">Design</td><td>Colour palette, font families, images, technologies; screenshot with the rendered engine</td></tr>
+                                    <tr><td className="font-medium">Design</td><td>Logos, icons, inline SVGs, UI components, colour palette, font families, images, technologies; screenshot with the rendered engine</td></tr>
                                     <tr><td className="font-medium">Fields only</td><td>Just your selector columns — fastest</td></tr>
                                 </tbody>
                             </table>

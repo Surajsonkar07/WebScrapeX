@@ -5,7 +5,9 @@ import type { ScrapeOptions, ScrapeResult } from '@/lib/scraper-types';
 import { extractMetadata } from '@/lib/extractors/meta';
 import { extractColors } from '@/lib/extractors/colors';
 import { extractFonts } from '@/lib/extractors/fonts';
-import { detectTechnologies } from '@/lib/extractors/tech';
+import { detectTechnologyDetails } from '@/lib/extractors/tech';
+import { extractBrandAssets } from '@/lib/extractors/brand';
+import { extractComponents } from '@/lib/extractors/components';
 import { extractContent } from '@/lib/extractors/content';
 import { extractSocialData } from '@/lib/extractors/social';
 import { extractLinkedInProfile } from '@/lib/extractors/linkedin';
@@ -23,6 +25,39 @@ const SOCIAL_HOSTS = /(facebook|twitter|x\.com|linkedin|instagram|youtube|github
 export interface EngineOutput {
     result: ScrapeResult;
     pdf?: Buffer;
+}
+
+async function fetchExternalStylesheets($: cheerio.CheerioAPI, baseUrl: string): Promise<string> {
+    const hrefs = new Set<string>();
+    $('link[rel~="stylesheet"][href]').each((_, el) => {
+        if (hrefs.size >= 3) return;
+        const raw = $(el).attr('href');
+        if (!raw) return;
+        try {
+            const u = new URL(raw, baseUrl);
+            if ((u.protocol === 'http:' || u.protocol === 'https:') && !/fonts\.googleapis\.com/i.test(u.host)) {
+                hrefs.add(u.toString());
+            }
+        } catch {
+            /* skip invalid stylesheet URL */
+        }
+    });
+
+    if (!hrefs.size) return '';
+    const chunks = await Promise.all(
+        [...hrefs].map(async (href) => {
+            try {
+                const u = new URL(href);
+                const robots = await checkRobots(u);
+                if (!robots.allowed) return '';
+                const res = await safeFetchText(u, { timeoutMs: 4000, maxBytes: 300_000, accept: 'text/css,*/*;q=0.1' });
+                return res.status >= 200 && res.status < 300 ? res.body : '';
+            } catch {
+                return '';
+            }
+        }),
+    );
+    return chunks.filter(Boolean).join('\n');
 }
 
 export async function runScrape(input: ScrapeOptions, log: LogFn): Promise<EngineOutput> {
@@ -150,15 +185,16 @@ export async function runScrape(input: ScrapeOptions, log: LogFn): Promise<Engin
         $('a[href]').each((_, a) => {
             const raw = $(a).attr('href')!;
             if (/^(javascript:|mailto:|tel:|#)/i.test(raw)) return;
-            let href: string;
+            let parsedHref: URL;
             try {
-                href = new URL(raw, finalUrl).toString();
+                parsedHref = new URL(raw, finalUrl);
             } catch {
                 return;
             }
+            const href = parsedHref.toString();
             if (seen.has(href) || seen.size >= 500) return;
             seen.add(href);
-            const kind = SOCIAL_HOSTS.test(new URL(href).host) ? 'social' : href.startsWith(origin) ? 'internal' : 'external';
+            const kind = SOCIAL_HOSTS.test(parsedHref.host) ? 'social' : parsedHref.origin === origin ? 'internal' : 'external';
             result.links!.push({ href, text: $(a).text().replace(/\s+/g, ' ').trim().slice(0, 160), kind });
         });
         if (wants.content) {
@@ -203,18 +239,31 @@ export async function runScrape(input: ScrapeOptions, log: LogFn): Promise<Engin
         }
         rendered?.networkImages.forEach((u) => !imgs.has(u) && imgs.set(u, ''));
         result.images = [...imgs].slice(0, 300).map(([u, alt]) => ({ url: u, alt }));
+        result.components = extractComponents(html);
     }
 
     if (wants.design) {
         const inlineCss = $('style').text() + ' ' + $('[style]').toArray().map((e) => $(e).attr('style')).join(';');
-        const colorSource = [inlineCss, ...(rendered?.computedColors ?? [])].join(' ');
+        const externalCss = await fetchExternalStylesheets($, finalUrl);
+        const allCss = `${inlineCss}\n${externalCss}`;
+        const colorSource = [allCss, ...(rendered?.computedColors ?? [])].join(' ');
         result.colors = extractColors(colorSource).slice(0, 24);
-        const fonts = new Set([...extractFonts(inlineCss, html), ...(rendered?.computedFonts ?? [])]);
+        const fonts = new Set([...extractFonts(allCss, html), ...(rendered?.computedFonts ?? [])]);
         result.fonts = [...fonts].filter((f) => f.length > 1 && !/^(inherit|initial|-apple-system|system-ui)$/i.test(f)).slice(0, 20);
-        result.technologies = detectTechnologies(html, inlineCss);
+
+        const brand = extractBrandAssets(html, finalUrl);
+        result.logos = brand.logos;
+        result.icons = brand.icons;
+        result.svgs = brand.svgs;
+
+        const details = detectTechnologyDetails(html, allCss);
+        result.techDetails = details;
+        result.technologies = details.map((t) => t.name);
         if (rendered?.screenshot) result.screenshot = rendered.screenshot;
     } else if (mode === 'full' || mode === 'content') {
-        result.technologies = detectTechnologies(html);
+        const details = detectTechnologyDetails(html);
+        result.techDetails = details;
+        result.technologies = details.map((t) => t.name);
     }
 
     result.fetch.durationMs = Date.now() - started;

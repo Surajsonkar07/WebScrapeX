@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
 import { Readability } from '@mozilla/readability';
 import { JSDOM } from 'jsdom';
-import { ContentAnalysis } from '../scraper-types';
+import type { ContentAnalysis } from '../scraper-types';
 
 export interface ContentData {
     headings: {

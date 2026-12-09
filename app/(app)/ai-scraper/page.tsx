@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { AiExtract } from '@/components/ai/ai-extract';
 import { PageHeader } from '@/components/ui/misc';
+import { getViewer } from '@/lib/auth';
 import { env } from '@/lib/env';
 
 export const metadata: Metadata = { title: 'AI extract' };
 
-export default function AiScraperPage() {
+export default async function AiScraperPage() {
+    const viewer = await getViewer();
+    if (!viewer) redirect('/login?next=/ai-scraper');
     return (
         <div className="space-y-6">
             <PageHeader

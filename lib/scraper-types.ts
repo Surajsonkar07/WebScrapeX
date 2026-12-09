@@ -88,6 +88,42 @@ export interface DataTable {
     rows: DataRow[];
 }
 
+export interface BrandLogo {
+    url: string;
+    alt: string;
+    source: 'img' | 'meta' | 'json-ld' | 'svg';
+    selector?: string;
+}
+
+export interface SiteIcon {
+    url: string;
+    rel: string;
+    sizes?: string;
+    type?: string;
+}
+
+export interface ExtractedSvg {
+    id: string;
+    svg: string;
+    viewBox?: string;
+    label?: string;
+    kind: 'logo' | 'icon' | 'illustration';
+    bytes: number;
+}
+
+export interface DetectedComponent {
+    kind: string;
+    label: string;
+    count: number;
+    selector: string;
+    samples: string[];
+}
+
+export interface TechDetail {
+    name: string;
+    category: string;
+}
+
 export interface ScrapeResult {
     version: 2;
     url: string;
@@ -108,9 +144,14 @@ export interface ScrapeResult {
     headings?: Array<{ level: number; text: string }>;
     links?: Array<{ href: string; text: string; kind: 'internal' | 'external' | 'social' }>;
     images?: Array<{ url: string; alt: string }>;
+    logos?: BrandLogo[];
+    icons?: SiteIcon[];
+    svgs?: ExtractedSvg[];
+    components?: DetectedComponent[];
     colors?: string[];
     fonts?: string[];
     technologies?: string[];
+    techDetails?: TechDetail[];
     social?: SocialMetadata;
     contentAnalysis?: ContentAnalysis;
     linkedinProfile?: LinkedInProfile;

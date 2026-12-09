@@ -16,6 +16,27 @@ const body = z.object({ id: z.string().min(1), urls: z.array(z.string().url()).m
 
 const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/avif': 'avif', 'image/svg+xml': 'svg', 'image/x-icon': 'ico', 'image/vnd.microsoft.icon': 'ico' };
 
+async function fetchPublicImage(start: URL, referer: string): Promise<Response> {
+    let current = start;
+    for (let hop = 0; hop <= 3; hop++) {
+        if (!/^https?:$/.test(current.protocol)) throw new Error('not http');
+        await assertPublicHost(current);
+        const robots = await checkRobots(current);
+        if (!robots.allowed) throw new Error(`robots.txt: ${robots.matchedRule ?? 'disallowed'}`);
+        const res = await fetch(current, {
+            headers: { 'User-Agent': env.userAgent, Referer: referer },
+            signal: AbortSignal.timeout(10_000),
+            redirect: 'manual',
+        });
+        if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
+            current = new URL(res.headers.get('location')!, current);
+            continue;
+        }
+        return res;
+    }
+    throw new Error('too many redirects');
+}
+
 /** Copies a job's images into storage (max 40, 5 MB each), honouring robots.txt per image. */
 export async function POST(req: Request) {
     try {
@@ -29,7 +50,11 @@ export async function POST(req: Request) {
         const result = await store.getResult(viewer.id, id);
         if (!result) return json({ error: 'Job not found', code: 'not_found' }, 404);
 
-        const known = new Set((result.images ?? []).map((i) => i.url));
+        const known = new Set([
+            ...(result.images ?? []).map((i) => i.url),
+            ...(result.logos ?? []).map((l) => l.url).filter((u): u is string => !!u && /^https?:/.test(u)),
+            ...(result.icons ?? []).map((ic) => ic.url).filter((u): u is string => !!u && /^https?:/.test(u)),
+        ]);
         const targets = (urls ?? [...known]).filter((u) => known.has(u)).slice(0, 40);
         const saved: string[] = [];
         const skipped: Array<{ url: string; reason: string }> = [];
@@ -38,11 +63,7 @@ export async function POST(req: Request) {
             targets.map(async (u) => {
                 try {
                     const url = new URL(u);
-                    if (!/^https?:$/.test(url.protocol)) throw new Error('not http');
-                    await assertPublicHost(url);
-                    const robots = await checkRobots(url);
-                    if (!robots.allowed) throw new Error(`robots.txt: ${robots.matchedRule ?? 'disallowed'}`);
-                    const res = await fetch(url, { headers: { 'User-Agent': env.userAgent, Referer: result.url }, signal: AbortSignal.timeout(10_000), redirect: 'error' });
+                    const res = await fetchPublicImage(url, result.url);
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     const type = (res.headers.get('content-type') ?? '').split(';')[0].trim();
                     const ext = EXT[type];

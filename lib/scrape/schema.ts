@@ -26,9 +26,9 @@ export const scrapeRequestSchema = z.object({
 export type ScrapeRequest = z.infer<typeof scrapeRequestSchema>;
 
 export const MODES = [
-    { id: 'full', label: 'Full audit', hint: 'Metadata, content, links, tables, SEO, social and design' },
-    { id: 'content', label: 'Content', hint: 'Readable text, headings, tables and links' },
+    { id: 'full', label: 'Full audit', hint: 'Metadata, content, UI components, logos, icons, SEO, social and design' },
+    { id: 'content', label: 'Content', hint: 'Readable text, headings, tables, components and links' },
     { id: 'social', label: 'Social', hint: 'Open Graph, Twitter cards and outbound profiles' },
-    { id: 'design', label: 'Design', hint: 'Colours, fonts, images and tech stack' },
+    { id: 'design', label: 'Design', hint: 'Logos, icons, SVGs, colours, fonts, images and tech stack' },
     { id: 'custom', label: 'Fields only', hint: 'Just your CSS selectors — fastest' },
 ] as const;

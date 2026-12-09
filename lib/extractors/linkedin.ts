@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { LinkedInProfile } from '../scraper-types';
+import type { LinkedInProfile } from '../scraper-types';
 
 export function extractLinkedInProfile(html: string): LinkedInProfile | null {
     const $ = cheerio.load(html);

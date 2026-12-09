@@ -48,6 +48,16 @@ export const PRESETS: Preset[] = [
         ],
     },
     {
+        id: 'logos',
+        label: 'Logos & brand images',
+        hint: 'Header logos and brand marks with src & alt',
+        rowSelector: 'header img, nav img, img[class*="logo" i], img[alt*="logo" i]',
+        fields: [
+            { name: 'src', selector: '', attribute: 'src' },
+            { name: 'alt', selector: '', attribute: 'attr', attrName: 'alt' },
+        ],
+    },
+    {
         id: 'links',
         label: 'Every link',
         hint: 'Anchor text and absolute URL',
@@ -72,6 +82,16 @@ export const PRESETS: Preset[] = [
         fields: [
             { name: 'src', selector: '', attribute: 'src' },
             { name: 'alt', selector: '', attribute: 'attr', attrName: 'alt' },
+        ],
+    },
+    {
+        id: 'nav',
+        label: 'Navigation menu links',
+        hint: 'Header and nav link labels + URLs',
+        rowSelector: 'header a[href], nav a[href]',
+        fields: [
+            { name: 'label', selector: '', attribute: 'text' },
+            { name: 'href', selector: '', attribute: 'href' },
         ],
     },
 ];
