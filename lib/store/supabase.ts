@@ -114,8 +114,36 @@ export const supabaseStore: Store = {
     async completeJob(job, result: ScrapeResult) {
         const client = await db();
         const body = Buffer.from(JSON.stringify(result));
-        const up = await client.storage.from(BUCKET).upload(`${job.id}/result.json`, body, { contentType: 'application/json', upsert: true });
-        if (up.error) throw new Error(`Could not save the result to Storage bucket “${BUCKET}”: ${up.error.message}`);
+
+        // Try to save the full result to Storage. If the bucket is missing,
+        // attempt to create it (service role). If that also fails, fall back:
+        // the job is still marked completed and metadata is saved below.
+        try {
+            const up = await client.storage.from(BUCKET).upload(`${job.id}/result.json`, body, { contentType: 'application/json', upsert: true });
+            if (up.error && /bucket not found|Bucket not found|404/i.test(up.error.message ?? '')) {
+                const admin = supabaseAdmin();
+                if (admin) {
+                    const { error: createErr } = await admin.storage.createBucket(BUCKET, { public: false });
+                    if (!createErr) {
+                        const up2 = await client.storage.from(BUCKET).upload(`${job.id}/result.json`, body, { contentType: 'application/json', upsert: true });
+                        if (up2.error) throw new Error(`Could not save the result to Storage bucket “${BUCKET}”: ${up2.error.message}`);
+                    } else {
+                        throw new Error(`Storage bucket “${BUCKET}” not found and could not be created: ${createErr.message}`);
+                    }
+                } else {
+                    throw new Error(`Storage bucket “${BUCKET}” not found. Add SUPABASE_SERVICE_ROLE_KEY to auto-create it, or run supabase/schema.sql in your Supabase SQL editor.`);
+                }
+            } else if (up.error) {
+                throw new Error(`Could not save the result to Storage bucket “${BUCKET}”: ${up.error.message}`);
+            }
+        } catch (e) {
+            // Non-fatal: record the warning but still complete the job.
+            try {
+                await client.from('logs').insert({ website_id: job.id, message: `Result storage skipped: ${(e as Error).message}`, type: 'warning' });
+            } catch {
+                /* ignore */
+            }
+        }
 
         // v1-compatible summary row
         await client.from('metadata').insert({
@@ -175,12 +203,19 @@ export const supabaseStore: Store = {
         const job = await this.getJob(userId, id);
         if (!job) return null;
         const client = await db();
-        const { data } = await client.storage.from(BUCKET).download(`${id}/result.json`);
-        if (data) {
-            const parsed = JSON.parse(await data.text());
-            if (parsed?.version === 2) return parsed as ScrapeResult;
-            return upgradeV1(parsed, job);
+        let result: ScrapeResult | null = null;
+        try {
+            const { data } = await client.storage.from(BUCKET).download(`${id}/result.json`);
+            if (data) {
+                const parsed = JSON.parse(await data.text());
+                if (parsed?.version === 2) return parsed as ScrapeResult;
+                result = upgradeV1(parsed, job);
+            }
+        } catch (e) {
+            if (!/bucket not found|Bucket not found|404/i.test((e as Error).message)) throw e;
+            // Bucket missing: fall through to metadata fallback below.
         }
+        if (result) return result;
         // v1 fallback: rebuild what we can from the metadata row.
         const { data: meta } = await client.from('metadata').select('*').eq('website_id', id).maybeSingle();
         if (!meta) return null;
@@ -197,13 +232,17 @@ export const supabaseStore: Store = {
     async deleteJob(userId, id) {
         if (!(await this.getJob(userId, id))) return false;
         const client = await db();
-        const { data: files } = await client.storage.from(BUCKET).list(id, { limit: 1000 });
-        const { data: assetFiles } = await client.storage.from(BUCKET).list(`${id}/assets`, { limit: 1000 });
-        const paths = [
-            ...(files ?? []).filter((f) => f.id).map((f) => `${id}/${f.name}`),
-            ...(assetFiles ?? []).map((f) => `${id}/assets/${f.name}`),
-        ];
-        if (paths.length) await client.storage.from(BUCKET).remove(paths);
+        try {
+            const { data: files } = await client.storage.from(BUCKET).list(id, { limit: 1000 });
+            const { data: assetFiles } = await client.storage.from(BUCKET).list(`${id}/assets`, { limit: 1000 });
+            const paths = [
+                ...(files ?? []).filter((f) => f.id).map((f) => `${id}/${f.name}`),
+                ...(assetFiles ?? []).map((f) => `${id}/assets/${f.name}`),
+            ];
+            if (paths.length) await client.storage.from(BUCKET).remove(paths);
+        } catch (e) {
+            if (!/bucket not found|Bucket not found|404/i.test((e as Error).message)) throw e;
+        }
         await client.from('logs').delete().eq('website_id', id);
         await client.from('assets').delete().eq('website_id', id);
         await client.from('metadata').delete().eq('website_id', id);
@@ -216,6 +255,20 @@ export const supabaseStore: Store = {
         if (!SAFE_FILE.test(name)) return false;
         const client = await db();
         const { error } = await client.storage.from(BUCKET).upload(`${jobId}/${name}`, body, { contentType, upsert: true });
+        if (error && /bucket not found|Bucket not found|404/i.test(error.message ?? '')) {
+            const admin = supabaseAdmin();
+            if (admin) {
+                const { error: createErr } = await admin.storage.createBucket(BUCKET, { public: false });
+                if (!createErr) {
+                    const { error: upErr } = await client.storage.from(BUCKET).upload(`${jobId}/${name}`, body, { contentType, upsert: true });
+                    if (!upErr && name.startsWith('assets/')) {
+                        await client.from('assets').insert({ website_id: jobId, file_type: 'image', url: `${jobId}/${name}`, size_bytes: body.byteLength });
+                    }
+                    return !upErr;
+                }
+            }
+            return false;
+        }
         if (!error && name.startsWith('assets/')) {
             await client.from('assets').insert({ website_id: jobId, file_type: 'image', url: `${jobId}/${name}`, size_bytes: body.byteLength });
         }
@@ -225,16 +278,26 @@ export const supabaseStore: Store = {
     async getFile(userId, jobId, name) {
         if (!SAFE_FILE.test(name) || !(await this.getJob(userId, jobId))) return null;
         const client = await db();
-        const { data } = await client.storage.from(BUCKET).download(`${jobId}/${name}`);
-        if (!data) return null;
-        return { body: Buffer.from(await data.arrayBuffer()), contentType: contentTypeFor(name) };
+        try {
+            const { data } = await client.storage.from(BUCKET).download(`${jobId}/${name}`);
+            if (!data) return null;
+            return { body: Buffer.from(await data.arrayBuffer()), contentType: contentTypeFor(name) };
+        } catch (e) {
+            if (/bucket not found|Bucket not found|404/i.test((e as Error).message)) return null;
+            throw e;
+        }
     },
 
     async listFiles(userId, jobId) {
         if (!(await this.getJob(userId, jobId))) return [];
         const client = await db();
-        const { data } = await client.storage.from(BUCKET).list(`${jobId}/assets`, { limit: 500 });
-        return (data ?? []).map((f) => `assets/${f.name}`);
+        try {
+            const { data } = await client.storage.from(BUCKET).list(`${jobId}/assets`, { limit: 500 });
+            return (data ?? []).map((f) => `assets/${f.name}`);
+        } catch (e) {
+            if (/bucket not found|Bucket not found|404/i.test((e as Error).message)) return [];
+            throw e;
+        }
     },
 
     async listKeys(userId) {
