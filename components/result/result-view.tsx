@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { m } from 'motion/react';
 import { toast } from 'sonner';
 import {
-    ArrowUpRight, CalendarPlus, Code2, Component, Copy, Download, FileJson, FileSpreadsheet, FileText, ImageDown, Layers, Link2, ListTree, Palette, RotateCw, ScrollText, SearchCheck, Shapes, Sparkles, Table2, Trash2, TriangleAlert, LayoutGrid,
+    ArrowUpRight, CalendarPlus, Code2, Component, Copy, Download, FileJson, FileSpreadsheet, FileText, ImageDown, Layers, Link2, ListTree, Palette, RotateCw, ScrollText, SearchCheck, Shapes, Sparkles, Table2, Trash2, TriangleAlert, LayoutGrid, Sliders,
 } from 'lucide-react';
 import type { DetectedComponent, ScrapeResult } from '@/lib/scraper-types';
 import type { Job, JobLog } from '@/lib/store/types';
@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/misc';
 import { Card, CardContent } from '@/components/ui/card';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/overlay';
 import { DataTable } from './data-table';
+import { CompetitorsTab } from './competitors-tab';
 import { ScheduleDialog } from './schedule-dialog';
 import { CountUp } from './count-up';
 
@@ -56,6 +57,7 @@ export function ResultView({ job, result, logs }: Props) {
               result.components?.length && { id: 'components', label: 'Components', icon: Component },
               hasDesign && { id: 'design', label: 'Design', icon: Palette },
               result.seo && { id: 'seo', label: 'SEO', icon: SearchCheck },
+              { id: 'competitors', label: 'Competitors', icon: Sliders },
               (result.headings?.length || result.contentAnalysis?.cleanText) && { id: 'content', label: 'Content', icon: ListTree },
               result.links?.length && { id: 'links', label: 'Links', icon: Link2 },
               { id: 'html', label: 'HTML', icon: Code2 },
@@ -277,6 +279,10 @@ export function ResultView({ job, result, logs }: Props) {
                             <Seo seo={result.seo} />
                         </TabsContent>
                     )}
+
+                    <TabsContent value="competitors">
+                        <CompetitorsTab jobId={job.id} pageUrl={result?.url ?? job.url} />
+                    </TabsContent>
 
                     {result && (
                         <TabsContent value="content" className="grid gap-6 lg:grid-cols-[320px_1fr]">
