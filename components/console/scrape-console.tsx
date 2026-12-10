@@ -146,7 +146,9 @@ export function ScrapeConsole({ initialUrl, signedIn }: { initialUrl?: string; s
                         <div className="p-5">
                             <div className="flex flex-col sm:flex-row sm:items-stretch gap-3">
                                 <div className="flex min-w-0 flex-1 items-center relative group">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-muted-foreground/50">https://</span>
+                                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-muted-foreground/40 group-focus-within:text-muted-foreground/70 transition-colors">
+                                        https://
+                                    </div>
                                     <input
                                         id="url"
                                         {...urlField}
@@ -161,7 +163,14 @@ export function ScrapeConsole({ initialUrl, signedIn }: { initialUrl?: string; s
                                         autoFocus
                                         placeholder="example.com/page"
                                         aria-invalid={!!formState.errors.url}
-                                        className="pl-10 h-12 w-full min-w-0 bg-transparent px-4 font-mono text-[15px] outline-none placeholder:text-muted-foreground/50"
+                                        className={cn(
+                                            "pl-11 pr-3 h-12 w-full min-w-0 bg-transparent font-mono text-[15px] outline-none",
+                                            "placeholder:text-muted-foreground/50",
+                                            formState.errors.url
+                                                ? "text-danger border-danger focus-visible:ring-danger/25"
+                                                : "text-foreground focus-visible:border-ring focus-visible:ring-ring/25",
+                                            "border-b border-border-strong pb-1 transition-all hover:border-border-strong",
+                                        )}
                                     />
                                     {formState.errors.url && (
                                         <span className="absolute right-3 top-1/2 -translate-y-1/2 size-5 text-danger">
