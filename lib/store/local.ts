@@ -36,8 +36,12 @@ function mutate<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
     const run = chain.then(async () => {
         const db = await load();
         const out = await fn(db);
-        await mkdir(ROOT, { recursive: true });
-        await writeFile(path.join(ROOT, 'db.json'), JSON.stringify(db));
+        try {
+            await mkdir(ROOT, { recursive: true });
+            await writeFile(path.join(ROOT, 'db.json'), JSON.stringify(db));
+        } catch {
+            // Read-only filesystem (e.g. Vercel serverless): keep in-memory only.
+        }
         return out;
     });
     chain = run.catch(() => undefined);
@@ -77,8 +81,12 @@ export const localStore: Store = {
         }),
 
     async completeJob(job, result: ScrapeResult) {
-        await mkdir(path.join(ROOT, 'results'), { recursive: true });
-        await writeFile(resultPath(job.id), JSON.stringify(result));
+        try {
+            await mkdir(path.join(ROOT, 'results'), { recursive: true });
+            await writeFile(resultPath(job.id), JSON.stringify(result));
+        } catch {
+            // Read-only filesystem: result won't persist across invocations.
+        }
         await mutate((db) => {
             const j = db.jobs.find((x) => x.id === job.id);
             if (!j) return;
@@ -135,8 +143,12 @@ export const localStore: Store = {
             return db.jobs.length < before;
         });
         if (ok) {
-            await rm(resultPath(id), { force: true });
-            await rm(filesDir(id), { recursive: true, force: true });
+            try {
+                await rm(resultPath(id), { force: true });
+                await rm(filesDir(id), { recursive: true, force: true });
+            } catch {
+                // Read-only filesystem: files can't be removed.
+            }
         }
         return ok;
     },
@@ -144,9 +156,14 @@ export const localStore: Store = {
     async putFile(jobId, name, body) {
         if (!SAFE_FILE.test(name)) return false;
         const target = path.join(filesDir(jobId), name);
-        await mkdir(path.dirname(target), { recursive: true });
-        await writeFile(target, body);
-        return true;
+        try {
+            await mkdir(path.dirname(target), { recursive: true });
+            await writeFile(target, body);
+            return true;
+        } catch {
+            // Read-only filesystem: file won't persist.
+            return false;
+        }
     },
 
     async getFile(userId, jobId, name) {

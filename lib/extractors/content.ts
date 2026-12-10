@@ -1,6 +1,5 @@
 import * as cheerio from 'cheerio';
 import { Readability } from '@mozilla/readability';
-import { JSDOM } from 'jsdom';
 import type { ContentAnalysis } from '../scraper-types';
 
 export interface ContentData {
@@ -29,7 +28,7 @@ export interface ContentData {
     analysis?: ContentAnalysis;
 }
 
-export function extractContent(html: string, baseUrl: string): ContentData {
+export async function extractContent(html: string, baseUrl: string): Promise<ContentData> {
     const $ = cheerio.load(html);
     const content: ContentData = {
         headings: { h1: [], h2: [], h3: [], h4: [], h5: [], h6: [] },
@@ -41,6 +40,7 @@ export function extractContent(html: string, baseUrl: string): ContentData {
 
     // --- Readability Analysis ---
     try {
+        const { JSDOM } = await import('jsdom');
         const doc = new JSDOM(html, { url: baseUrl });
         const reader = new Readability(doc.window.document);
         const article = reader.parse();

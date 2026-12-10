@@ -198,7 +198,7 @@ export async function runScrape(input: ScrapeOptions, log: LogFn): Promise<Engin
             result.links!.push({ href, text: $(a).text().replace(/\s+/g, ' ').trim().slice(0, 160), kind });
         });
         if (wants.content) {
-            result.contentAnalysis = extractContent(html, finalUrl).analysis;
+            result.contentAnalysis = (await extractContent(html, finalUrl)).analysis;
             result.headings = [];
             $('h1,h2,h3,h4,h5,h6').slice(0, 200).each((_, h) => {
                 const text = $(h).text().replace(/\s+/g, ' ').trim();

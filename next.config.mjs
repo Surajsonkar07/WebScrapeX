@@ -26,7 +26,6 @@ const nextConfig = {
     outputFileTracingExcludes: { '*': ['./.data/**', './tmp/**', './report-assets/**'] },
     images: { formats: ['image/avif', 'image/webp'] },
     experimental: { optimizePackageImports: ['lucide-react', 'radix-ui'] },
-    turbopack: {},
     async headers() {
         return [{ source: '/:path*', headers: securityHeaders }];
     },
